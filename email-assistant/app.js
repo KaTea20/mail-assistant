@@ -107,15 +107,42 @@
 
   function render() { renderTags(); renderList(); renderReader(); renderMsgs(); }
 
+  // Gọi backend (server.js). Nếu mở thẳng file index.html (không có server) thì dùng agent giả lập.
+  async function callAgent(text) {
+    const history = state.msgs.filter(m => !m.typing).map(m => ({ me: m.me, text: m.text }));
+    try {
+      const r = await fetch('/api/agent', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ messages: history, selectedId: state.selectedId })
+      });
+      const data = await r.json();
+      if (!r.ok) return { reply: 'Xin lỗi, có trục trặc: ' + (data.error || 'lỗi không rõ') };
+      return data;
+    } catch (e) {
+      await new Promise(r => setTimeout(r, 300));
+      return window.localAgent(text, { selectedId: state.selectedId });
+    }
+  }
+
+  async function loadMode() {
+    const el = document.querySelector('.agent-status');
+    try {
+      const r = await fetch('/api/config');
+      const c = await r.json();
+      el.textContent = c.realAI ? 'Đang hoạt động · AI thật (' + c.model + ')' : 'Đang hoạt động · chế độ giả lập';
+    } catch (e) {
+      el.textContent = 'Đang hoạt động · chế độ giả lập (offline)';
+    }
+  }
+
   async function ask(text) {
     if (!text || !text.trim()) return;
     state.msgs.push({ me: true, text: text.trim() });
     const typing = { me: false, text: 'Đang suy nghĩ…', typing: true };
     state.msgs.push(typing);
     renderMsgs();
-    // Chỗ này có thể thay bằng: const res = await fetch('/api/agent', {...})
-    const res = window.localAgent(text, { selectedId: state.selectedId });
-    await new Promise(r => setTimeout(r, 400));
+    const res = await callAgent(text);
     state.msgs.pop();
     state.msgs.push({ me: false, text: res.reply });
     if (res.search != null) { state.query = res.search; state.tag = 'all'; $('search').value = res.search; }
@@ -132,4 +159,5 @@
 
   renderChips();
   render();
+  loadMode();
 })();

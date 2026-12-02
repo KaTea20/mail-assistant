@@ -1,0 +1,13 @@
+{
+  "name": "email-assistant",
+  "version": "0.2.0",
+  "description": "Hộp thư AI: trợ lý email có agent trò chuyện, dùng Claude API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

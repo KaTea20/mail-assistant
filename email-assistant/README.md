@@ -11,16 +11,36 @@
 - **Tóm tắt** từng email kèm danh sách việc cần làm
 - **Agent trợ lý**: tóm tắt email chưa đọc, tìm email, gom việc cần làm, soạn bản nháp trả lời
 
-## Chạy thử
+## Chạy ứng dụng
 
-Không cần cài đặt gì. Mở file `index.html` bằng trình duyệt.
-
-Hoặc chạy một server tĩnh:
+Cần **Node.js 18 trở lên** (tải ở nodejs.org). Không cần `npm install`.
 
 ```bash
-python3 -m http.server 8000
-# mở http://localhost:8000
+# 1. Tạo file cấu hình từ mẫu
+cp .env.example .env        # Windows PowerShell: copy .env.example .env
+
+# 2. Mở .env, dán API key vào ANTHROPIC_API_KEY, đặt USE_REAL_AI=true
+
+# 3. Chạy
+node server.js
+# mở http://localhost:3000
 ```
+
+Dòng trạng thái dưới chữ "Agent trợ lý" cho biết agent đang ở **AI thật** hay **chế độ giả lập**.
+
+### Các tuỳ chọn trong `.env`
+
+| Biến | Ý nghĩa |
+|---|---|
+| `ANTHROPIC_API_KEY` | API key từ platform.claude.com/settings/keys |
+| `USE_REAL_AI` | `true` = gọi Claude (tốn credit), `false` = giả lập miễn phí |
+| `MODEL` | `claude-haiku-5-5` (rẻ nhất), `claude-sonnet-5-5`, `claude-opus-5-5` |
+| `MAX_TOKENS` | Độ dài tối đa mỗi câu trả lời |
+| `PORT` | Cổng chạy server (mặc định 3000) |
+
+Mỗi lượt gọi AI, terminal in ra số token đã dùng để bạn theo dõi chi phí.
+
+Mở thẳng `index.html` (không chạy server) vẫn dùng được, nhưng agent sẽ chạy ở chế độ giả lập.
 
 ## Cấu trúc
 
@@ -31,6 +51,8 @@ python3 -m http.server 8000
 | `data.js` | Email mẫu |
 | `agent.js` | Logic agent (hiện là kịch bản) |
 | `app.js` | Hiển thị và xử lý tương tác |
+| `server.js` | Backend: giữ API key, gọi Claude API, phục vụ giao diện |
+| `.env.example` | Mẫu cấu hình (sao chép thành `.env`) |
 
 ## Đăng lên GitHub Pages
 
@@ -38,9 +60,11 @@ python3 -m http.server 8000
 2. Source: **Deploy from a branch**, chọn nhánh `main`, thư mục `/ (root)`
 3. Sau ít phút, ứng dụng có ở `https://<tên-tài-khoản>.github.io/<tên-repo>/`
 
+GitHub Pages chỉ chạy được phần giao diện, không chạy được `server.js`, nên agent trên đó luôn ở chế độ giả lập. Muốn có AI thật trên mạng, cần đưa backend lên một dịch vụ chạy Node.js (Render, Railway, Fly.io…) và khai báo biến môi trường ở đó.
+
 ## Lộ trình tiếp theo
 
-1. **Agent thật**: thêm một backend nhỏ (Node.js/Python) gọi API mô hình AI (ví dụ Claude API). Hàm `localAgent` trong `agent.js` được thay bằng lời gọi `fetch('/api/agent')` tới backend đó.
+1. ~~**Agent thật**~~: đã có trong `server.js`.
 2. **Hộp thư thật**: kết nối Gmail API hoặc Microsoft Graph (Outlook) qua đăng nhập OAuth.
 
 ### Lưu ý bảo mật

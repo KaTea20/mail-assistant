@@ -1,0 +1,17 @@
+{
+  "name": "email-assistant-cypress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kiểm thử tự động (Cypress) cho ứng dụng Hộp thư AI — nhóm A, B, C và D (hallucination)",
+  "scripts": {
+    "serve": "http-server ../email-assistant -p 8000 -c-1 -s",
+    "cy:run": "cypress run",
+    "cy:open": "cypress open",
+    "test": "start-server-and-test serve http://localhost:8000/index.html cy:run"
+  },
+  "devDependencies": {
+    "cypress": "^14.0.0",
+    "http-server": "^14.1.1",
+    "start-server-and-test": "^2.0.11"
+  }
+}
